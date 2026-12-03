@@ -4,9 +4,11 @@
     Run scripts\terraria-setup.ps1 first.
 
 .NOTES
-    The exact folder SteamCMD puts TerrariaServer.exe in has varied across
-    depot layouts (sometimes server-terraria\, sometimes a vanilla\windows\
-    subfolder), so this searches for it instead of hardcoding a path.
+    The official terraria.org zip contains separate Windows/Linux/Mac
+    folders, each with their own TerrariaServer.exe (the Linux one needs a
+    Linux-native networking library and crashes immediately on Windows with
+    a DllNotFoundException for GNS_Wrapper), so this specifically looks for
+    the copy under a "Windows" folder rather than just the first match.
 #>
 
 param(
@@ -23,7 +25,11 @@ if (-not (Test-Path $serverDir)) {
     exit 1
 }
 
-$exe = Get-ChildItem -Path $serverDir -Filter "TerrariaServer.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$candidates = Get-ChildItem -Path $serverDir -Filter "TerrariaServer.exe" -Recurse -ErrorAction SilentlyContinue
+$exe = $candidates | Where-Object { $_.FullName -match '\\Windows\\' } | Select-Object -First 1
+if (-not $exe) {
+    $exe = $candidates | Select-Object -First 1
+}
 if (-not $exe) {
     Write-Error "Could not find TerrariaServer.exe under $serverDir - run .\scripts\terraria-setup.ps1 first, or check the install finished."
     exit 1
