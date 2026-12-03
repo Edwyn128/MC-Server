@@ -16,3 +16,8 @@ config/server.properties.local
 # SteamCMD/game files don't belong in git history).
 /server-pz/
 /steamcmd/
+
+# Terraria Dedicated Server is downloaded fresh by scripts/terraria-setup.ps1
+# and must not be committed (large binaries, plus the world save it creates
+# under server-terraria\worlds\).
+/server-terraria/

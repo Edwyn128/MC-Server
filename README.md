@@ -1,9 +1,47 @@
 # MC-Server
 
-Currently hosting a self-hosted **Project Zomboid** dedicated server on
-Windows. The repo previously hosted a Minecraft Bedrock Edition server; that
-setup is still here and working (see **Previous setup: Minecraft Bedrock**
-below) in case you want to switch back later.
+Currently hosting a self-hosted **Project Zomboid** dedicated server, plus a
+**Terraria** dedicated server, on Windows. The repo previously hosted a
+Minecraft Bedrock Edition server; that setup is still here and working (see
+**Previous setup: Minecraft Bedrock** below) in case you want to switch back
+later.
+
+## Terraria - quick start
+
+Fully vanilla, just enough to play with a friend (including cross-play with
+Xbox - Terraria has supported PC/console/mobile cross-play since the 1.4
+"Journey's End" update).
+
+```powershell
+# 1. Download SteamCMD (if needed) and install/update the Terraria Dedicated
+#    Server into .\server-terraria
+.\scripts\terraria-setup.ps1
+
+# 2. Open the required port in Windows Firewall (once, as Administrator)
+.\scripts\terraria-open-firewall.ps1
+
+# 3. Start the server (creates a medium world named "World" on first run)
+.\scripts\terraria-start.ps1
+```
+
+| Path | Purpose |
+|---|---|
+| `scripts/terraria-setup.ps1` | Downloads SteamCMD + installs/updates the Terraria Dedicated Server into `server-terraria/` (safe to re-run to update) |
+| `scripts/terraria-open-firewall.ps1` | Opens inbound TCP 7777 (the port set in `serverconfig.txt`) in Windows Firewall |
+| `scripts/terraria-start.ps1` | Finds `TerrariaServer.exe` under `server-terraria/` and launches it with `config/terraria/serverconfig.txt` |
+| `config/terraria/serverconfig.txt` | Server settings (world size/difficulty, max players, port, MOTD, etc.) |
+| `server-terraria/` | *Not committed* - the actual game server + world save, created by `terraria-setup.ps1` |
+
+**Important for your Xbox buddy:** cross-play only works when both sides are
+on the *same game version*. Console updates usually land weeks after PC ones,
+so if they can't connect after you update the server, that version gap -
+not a networking problem - is the first thing to check.
+
+**Networking:** same CGNAT situation as before applies here too - see
+[NETWORKING.md](NETWORKING.md). If you've already got a playit.gg tunnel
+running for another server, you can add a second tunnel for Terraria (type
+"Terraria" or generic TCP, local port 7777) on the same agent rather than
+running a separate one.
 
 ## Project Zomboid - quick start
 

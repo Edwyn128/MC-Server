@@ -1,0 +1,20 @@
+# Terraria Dedicated Server config - vanilla settings.
+# Full reference: https://terraria.wiki.gg/wiki/Server#Configuration_File
+#
+# Deployed as-is via scripts/terraria-start.ps1 (passed with -config), so the
+# server dir is the working directory and worldpath/banlist below resolve
+# inside .\server-terraria\.
+
+worldpath=worlds
+worldname=World
+autocreate=2
+difficulty=0
+maxplayers=8
+port=7777
+password=
+motd=Welcome to our Terraria server!
+banlist=banlist.txt
+secure=1
+language=en-US
+upnp=1
+priority=1
