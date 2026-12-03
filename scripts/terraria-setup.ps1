@@ -1,64 +1,54 @@
 <#
 .SYNOPSIS
-    Downloads SteamCMD (if needed) and uses it to install/update the Terraria
-    Dedicated Server into .\server-terraria.
+    Downloads and extracts the official Terraria Dedicated Server into
+    .\server-terraria.
+
+.PARAMETER DownloadUrl
+    The current dedicated-server zip URL from https://terraria.org - scroll
+    to the bottom of the page and copy the "Dedicated Server" link. This
+    changes with every Terraria version, so it can't be hardcoded here -
+    grab the current one yourself and pass it in.
 
 .NOTES
-    Steam App ID for the Terraria Dedicated Server is 1281930 - this is
-    widely documented for self-hosting, but if this script ever errors out
-    saying the app isn't found, double-check that ID against Steam/SteamDB
-    before assuming the script is wrong.
+    Unlike Project Zomboid, Terraria doesn't have a working anonymous
+    SteamCMD download for the dedicated server - the officially documented
+    route is this direct zip from terraria.org, and it works without owning
+    the game on Steam at all (which is why it's the right fit for an Xbox
+    friend who's on a completely different platform anyway).
 
-    The dedicated server is free to download via an anonymous SteamCMD login
-    (no Steam account credentials needed).
-
-    Safe to re-run any time to update the server - SteamCMD only downloads
-    what changed. Keeping the PC and the Xbox players on matching game
-    versions matters more here than for most servers: Terraria is cross-play
-    since 1.4, but console updates roll out later than PC, so a freshly
-    updated PC server can be ahead of what Xbox players have installed.
+    Safe to re-run with a newer -DownloadUrl any time you want to update -
+    it re-extracts over the existing server-terraria\ folder. Your world
+    save (server-terraria\worlds\) is untouched since it lives outside the
+    zip's own folder structure.
 #>
 
 param(
-    [string]$SteamCmdUrl = "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip"
+    [Parameter(Mandatory=$true)]
+    [string]$DownloadUrl
 )
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$steamCmdDir = Join-Path $root "steamcmd"
 $serverDir = Join-Path $root "server-terraria"
+$zipPath = Join-Path $root "terraria-server.zip"
 
 Write-Host "== Terraria server setup ==" -ForegroundColor Cyan
+Write-Host "Downloading from: $DownloadUrl"
 
-if (-not (Test-Path (Join-Path $steamCmdDir "steamcmd.exe"))) {
-    Write-Host "Downloading SteamCMD..."
-    New-Item -ItemType Directory -Force -Path $steamCmdDir | Out-Null
-    $zipPath = Join-Path $root "steamcmd.zip"
-    try {
-        Invoke-WebRequest -Uri $SteamCmdUrl -OutFile $zipPath -UserAgent "Mozilla/5.0"
-    } catch {
-        Write-Host ""
-        Write-Host "Could not download SteamCMD automatically: $_" -ForegroundColor Yellow
-        Write-Host "Download it yourself from https://developer.valvesoftware.com/wiki/SteamCMD"
-        Write-Host "and unzip it into: $steamCmdDir"
-        exit 1
-    }
-    Expand-Archive -Path $zipPath -DestinationPath $steamCmdDir -Force
-    Remove-Item $zipPath
-} else {
-    Write-Host "SteamCMD already present." -ForegroundColor Green
+try {
+    Invoke-WebRequest -Uri $DownloadUrl -OutFile $zipPath -UserAgent "Mozilla/5.0"
+} catch {
+    Write-Host ""
+    Write-Host "Could not download: $_" -ForegroundColor Yellow
+    Write-Host "Double-check the URL - go to https://terraria.org, scroll to the"
+    Write-Host "bottom of the page, and copy the current 'Dedicated Server' link."
+    exit 1
 }
 
 New-Item -ItemType Directory -Force -Path $serverDir | Out-Null
-
-Write-Host "Installing/updating Terraria Dedicated Server (this can take a while)..." -ForegroundColor Cyan
-$steamCmdExe = Join-Path $steamCmdDir "steamcmd.exe"
-& $steamCmdExe +force_install_dir $serverDir +login anonymous +app_update 1281930 validate +quit
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "SteamCMD exited with code $LASTEXITCODE - check the output above for what failed."
-    exit 1
-}
+Write-Host "Extracting..." -ForegroundColor Cyan
+Expand-Archive -Path $zipPath -DestinationPath $serverDir -Force
+Remove-Item $zipPath
 
 Write-Host ""
 Write-Host "Done. Next steps:" -ForegroundColor Cyan

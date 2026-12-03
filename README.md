@@ -13,9 +13,9 @@ Xbox - Terraria has supported PC/console/mobile cross-play since the 1.4
 "Journey's End" update).
 
 ```powershell
-# 1. Download SteamCMD (if needed) and install/update the Terraria Dedicated
-#    Server into .\server-terraria
-.\scripts\terraria-setup.ps1
+# 1. Go to https://terraria.org, scroll to the bottom, and copy the current
+#    "Dedicated Server" download link, then:
+.\scripts\terraria-setup.ps1 -DownloadUrl "<the link you copied>"
 
 # 2. Open the required port in Windows Firewall (once, as Administrator)
 .\scripts\terraria-open-firewall.ps1
@@ -24,9 +24,14 @@ Xbox - Terraria has supported PC/console/mobile cross-play since the 1.4
 .\scripts\terraria-start.ps1
 ```
 
+Terraria doesn't have a working anonymous SteamCMD download for its
+dedicated server (unlike Project Zomboid below) - the officially documented
+way to get it is this direct zip from terraria.org, which also works without
+owning the game on Steam at all.
+
 | Path | Purpose |
 |---|---|
-| `scripts/terraria-setup.ps1` | Downloads SteamCMD + installs/updates the Terraria Dedicated Server into `server-terraria/` (safe to re-run to update) |
+| `scripts/terraria-setup.ps1` | Downloads + extracts the Terraria Dedicated Server zip into `server-terraria/` (safe to re-run with a newer `-DownloadUrl` to update) |
 | `scripts/terraria-open-firewall.ps1` | Opens inbound TCP 7777 (the port set in `serverconfig.txt`) in Windows Firewall |
 | `scripts/terraria-start.ps1` | Finds `TerrariaServer.exe` under `server-terraria/` and launches it with `config/terraria/serverconfig.txt` |
 | `config/terraria/serverconfig.txt` | Server settings (world size/difficulty, max players, port, MOTD, etc.) |
